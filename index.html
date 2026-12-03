@@ -3,13 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Рисуй и Угадывай — Мини-игра</title>
+    <title>Skribbl Online — Рисуй и Угадывай</title>
+    <script src="https://unpkg.com"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            user-select: none;
-        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body {
             margin: 0;
             background: #2c4a9e;
@@ -22,124 +19,114 @@
             min-height: 100vh;
             padding: 15px;
         }
-        h1 {
-            color: #fff;
-            text-shadow: 3px 3px 0 #1a2d63;
-            font-size: 2.5rem;
-            margin: 10px 0 20px;
-            letter-spacing: 1px;
-        }
+        h1 { color: #fff; text-shadow: 3px 3px 0 #1a2d63; font-size: 2.3rem; margin: 10px 0 20px; text-align: center; }
         .card {
             background: #fff;
             border-radius: 12px;
             box-shadow: 0 8px 20px rgba(0,0,0,0.3);
             padding: 20px;
             width: 100%;
-            max-width: 900px;
+            max-width: 1080px;
         }
-        /* Экран настроек */
-        #setup-screen {
-            max-width: 450px;
-            text-align: center;
-        }
-        .input-group {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 15px;
-        }
+        #lobby-screen { max-width: 420px; text-align: center; }
         input[type="text"], select {
-            flex: 1;
-            padding: 10px;
+            width: 100%;
+            padding: 12px;
             border: 2px solid #ccc;
             border-radius: 8px;
             font-size: 1rem;
+            margin-bottom: 12px;
         }
         button {
             background: #53e237;
             color: #fff;
             border: none;
             border-radius: 8px;
-            padding: 10px 18px;
+            padding: 12px 18px;
             font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 4px 0 #3ba825;
             transition: transform 0.1s;
         }
-        button:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 0 #3ba825;
-        }
+        button:active { transform: translateY(2px); }
+        button:disabled { background: #9ca3af; box-shadow: 0 4px 0 #6b7280; cursor: not-allowed; }
         button.blue { background: #3b82f6; box-shadow: 0 4px 0 #2563eb; }
         button.red { background: #ef4444; box-shadow: 0 4px 0 #dc2626; }
         button.gray { background: #6b7280; box-shadow: 0 4px 0 #4b5563; }
 
-        .player-tag {
-            display: inline-block;
-            background: #eef2ff;
-            border: 1px solid #c7d2fe;
-            padding: 5px 12px;
-            border-radius: 20px;
-            margin: 4px;
-            font-weight: bold;
-        }
-        /* Игровой экран */
+        .divider { margin: 18px 0; border-top: 1px solid #e5e7eb; position: relative; }
+        .divider span { background: #fff; padding: 0 10px; color: #888; position: relative; top: -11px; font-size: 0.9rem; }
+        .join-row { display: flex; gap: 8px; }
+        .join-row input { margin-bottom: 0; text-transform: uppercase; }
+        #status-text { color: #2563eb; font-weight: bold; margin-top: 10px; min-height: 22px; }
+
         #game-screen { display: none; }
         .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: #f3f4f6;
-            padding: 10px 20px;
+            padding: 10px 15px;
             border-radius: 8px;
             margin-bottom: 15px;
-            font-weight: bold;
-            font-size: 1.1rem;
+            flex-wrap: wrap;
+            gap: 10px;
         }
+        .left-info { display: flex; align-items: center; gap: 12px; }
         .timer {
             background: #fff;
             border: 3px solid #2c4a9e;
             border-radius: 50%;
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-weight: bold;
             color: #2c4a9e;
         }
-        .word-display {
-            letter-spacing: 4px;
-            font-size: 1.4rem;
-            color: #1f2937;
+        .round-badge { font-weight: bold; color: #4b5563; font-size: 0.95rem; }
+        .word-display { letter-spacing: 4px; font-size: 1.4rem; font-weight: bold; text-align: center; }
+        .room-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
         }
-        .game-layout {
-            display: grid;
-            grid-template-columns: 200px 1fr;
-            gap: 15px;
-        }
-        @media (max-width: 768px) {
-            .game-layout { grid-template-columns: 1fr; }
-        }
-        .players-list {
+        .game-layout { display: grid; grid-template-columns: 200px 1fr 250px; gap: 12px; }
+        @media (max-width: 900px) { .game-layout { grid-template-columns: 1fr; } }
+        .panel {
             background: #f9fafb;
+            border: 1px solid #e5e7eb;
             border-radius: 8px;
             padding: 10px;
-            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
         }
         .player-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px;
+            padding: 7px 8px;
             border-bottom: 1px solid #eee;
+            border-radius: 6px;
+            margin-bottom: 3px;
         }
-        .player-row.drawing { background: #dbeafe; border-radius: 6px; }
-        .canvas-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        .player-row.drawing { background: #dbeafe; font-weight: bold; }
+        .player-row.guessed { background: #dcfce7; }
+
+        .host-settings {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.85rem;
         }
+        .host-settings label { display: block; margin-bottom: 4px; font-weight: bold; }
+        .host-settings select { padding: 6px; margin-bottom: 8px; font-size: 0.9rem; }
+
         canvas {
             border: 2px solid #d1d5db;
             border-radius: 8px;
@@ -147,160 +134,534 @@
             cursor: crosshair;
             touch-action: none;
             width: 100%;
-            max-width: 640px;
-            height: 420px;
+            height: 410px;
         }
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-            align-items: center;
-            justify-content: center;
-        }
-        .color-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 2px solid #fff;
-            box-shadow: 0 0 0 1px #999;
-            cursor: pointer;
-            padding: 0;
-        }
+        .toolbar { display: none; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; justify-content: center; }
+        .color-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #999; padding: 0; }
         .color-btn.active { transform: scale(1.2); box-shadow: 0 0 0 2px #000; }
-        .size-btn {
-            background: #e5e7eb;
-            color: #111;
-            box-shadow: none;
-            padding: 5px 10px;
-        }
+        .size-btn { background: #e5e7eb; color: #111; box-shadow: none; padding: 5px 10px; }
         .size-btn.active { background: #2c4a9e; color: #fff; }
 
-        /* Модальное окно выбора слова */
-        .overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.75);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            padding: 15px;
-        }
-        .modal {
-            background: #fff;
-            padding: 25px;
-            border-radius: 12px;
-            text-align: center;
-            max-width: 420px;
-            width: 100%;
-        }
-        .word-choices {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 15px;
-        }
+        .chat-messages { flex: 1; height: 340px; overflow-y: auto; font-size: 0.9rem; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+        .msg { padding: 4px 6px; border-radius: 4px; word-break: break-word; }
+        .msg.system { color: #16a34a; font-weight: bold; background: #f0fdf4; }
+        .msg.info { color: #2563eb; font-weight: bold; background: #eff6ff; }
+        .chat-form { display: flex; gap: 5px; }
+        .chat-form input { margin-bottom: 0; padding: 8px; }
+        .chat-form button { padding: 8px 12px; }
+
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 100; padding: 15px; }
+        .modal { background: #fff; padding: 25px; border-radius: 12px; text-align: center; max-width: 400px; width: 100%; }
     </style>
 </head>
 <body>
 
-    <h1>🎨 SKRIBBL CLONE</h1>
+    <h1>🎨 SKRIBBL ONLINE</h1>
 
-    <!-- ЭКРАН НАСТРОЙКИ -->
-    <div id="setup-screen" class="card">
-        <h2>Добавьте игроков</h2>
-        <div class="input-group">
-            <input type="text" id="player-name" placeholder="Имя игрока..." maxlength="15">
-            <button class="blue" onclick="addPlayer()">+</button>
+    <!-- ЭКРАН ВХОДА / СОЗДАНИЯ ЛОББИ -->
+    <div id="lobby-screen" class="card">
+        <h2>Добро пожаловать!</h2>
+        <input type="text" id="nickname" placeholder="Введите ваш ник..." maxlength="15">
+        
+        <button id="create-btn" style="width: 100%; font-size: 1.1rem;" onclick="createLobby()">
+            ➕ Создать лобби
+        </button>
+
+        <div class="divider"><span>ИЛИ ПРИСОЕДИНИТЬСЯ</span></div>
+
+        <div class="join-row">
+            <input type="text" id="room-code-input" placeholder="Код комнаты (напр. AB12)" maxlength="6">
+            <button id="join-btn" class="blue" onclick="joinLobby()">Войти</button>
         </div>
-        <div id="players-container" style="margin-bottom: 15px; min-height: 40px;"></div>
-
-        <div style="text-align: left; margin-bottom: 15px;">
-            <label><b>Время на рисунок:</b></label>
-            <select id="round-time" style="width: 100%; margin-top: 5px;">
-                <option value="30">30 секунд</option>
-                <option value="60" selected>60 секунд</option>
-                <option value="90">90 секунд</option>
-            </select>
-        </div>
-
-        <button style="width: 100%; font-size: 1.2rem;" onclick="startGame()">Играть!</button>
+        <div id="status-text"></div>
     </div>
 
     <!-- ИГРОВОЙ ЭКРАН -->
     <div id="game-screen" class="card">
         <div class="top-bar">
-            <div class="timer" id="timer">60</div>
-            <div class="word-display" id="word-hint">_ _ _ _ _</div>
-            <button class="gray" id="toggle-word-btn" onclick="toggleSecretWord()">👁 Слово</button>
+            <div class="left-info">
+                <div class="timer" id="timer">60</div>
+                <div class="round-badge" id="round-info">Ожидание</div>
+            </div>
+            <div class="word-display" id="word-display">Ожидание игроков...</div>
+            <div class="room-badge" onclick="copyInvite()" title="Нажмите, чтобы скопировать ссылку">
+                Код: <span id="display-room-code"></span> 📋
+            </div>
         </div>
 
         <div class="game-layout">
-            <div class="players-list">
-                <h3 style="margin-top: 0;">Игроки</h3>
-                <div id="scoreboard"></div>
-                <p style="font-size: 0.85rem; color: #666; margin-top: 15px;">
-                    Нажмите <b>+100</b> рядом с игроком, который угадал слово!
-                </p>
-            </div>
-
-            <div class="canvas-area">
-                <canvas id="board" width="640" height="420"></canvas>
+            <!-- Список игроков и настройки -->
+            <div class="panel">
+                <h4 style="margin: 0 0 10px;">Игроки</h4>
+                <div id="players-list" style="flex: 1;"></div>
                 
-                <div class="toolbar">
-                    <div id="colors" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
-                    <button class="size-btn active" onclick="setSize(4, this)">S</button>
-                    <button class="size-btn" onclick="setSize(10, this)">M</button>
-                    <button class="size-btn" onclick="setSize(20, this)">L</button>
-                    <button class="gray" onclick="undoCanvas()">↩ Назад</button>
-                    <button class="red" onclick="clearCanvas()">🗑 Очистить</button>
-                    <button class="blue" onclick="endTurn()">Следующий ход ➡</button>
+                <div id="host-controls" class="host-settings" style="display: none;">
+                    <label>Время на ход:</label>
+                    <select id="setting-time">
+                        <option value="45">45 сек</option>
+                        <option value="60" selected>60 сек</option>
+                        <option value="80">80 сек</option>
+                    </select>
+                    <label>Количество кругов:</label>
+                    <select id="setting-rounds">
+                        <option value="1">1 круг</option>
+                        <option value="2" selected>2 круга</option>
+                        <option value="3">3 круга</option>
+                    </select>
+                    <button id="start-game-btn" style="width: 100%;" onclick="startMatch()">
+                        ▶ Начать игру
+                    </button>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА СЛОВА -->
-    <div id="word-modal" class="overlay">
-        <div class="modal">
-            <h2 id="modal-title">Очередь игрока</h2>
-            <p>Передайте устройство художнику. Остальные — не подсматривайте!</p>
-            <div id="word-options" class="word-choices"></div>
-        </div>
-    </div>
+            <!-- Холст -->
+            <div>
+                <canvas id="board" width="600" height="410"></canvas>
+                <div class="toolbar" id="toolbar">
+                    <div id="colors" style="display: flex; gap: 5px; flex-wrap: wrap;"></div>
+                    <button class="size-btn active" onclick="setBrushSize(4, this)">S</button>
+                    <button class="size-btn" onclick="setBrushSize(10, this)">M</button>
+                    <button class="size-btn" onclick="setBrushSize(20, this)">L</button>
+                    <button class="gray" style="padding: 6px 10px;" onclick="undoSync()">↩ Назад</button>
+                    <button class="red" style="padding: 6px 12px;" onclick="clearBoardSync()">🗑 Очистить</button>
+                </div>
+            </div>
 
-    <script>
-        const WORDS = [
-            "КОСМОНАВТ", "ПИЦЦА", "ГИТАРА", "ВЕЛОСИПЕД", "СНЕГОВИК", "ДРАКОН",
-            "ПОДВОДНАЯ ЛОДКА", "КАКТУС", "РОБОТ", "ПИРАТ", "МОРОЖЕНОЕ", "ВЕРТОЛЕТ",
-            "ЧАСЫ", "ЗОНТИК", "БАНАН", "ЗАМОК", "ПЧЕЛА", "ТЕЛЕВИЗОР", "НОУТБУК",
-            "ПОЕЗД", "РАКЕТА", "МЕДУЗА", "АКУЛА", "ФОТОАППАРАТ", "БУТЕРБРОД",
-            "ВУЛКАН", "КОРОНА", "ПАУК", "СВЕТОФОР", "КРОКОДИЛ", "ШАХМАТЫ"
-        ];
+            <!-- Чат для угадывания -->
+            <div class="panel">
+                <h4 style="margin: 0 0 8px;">Чат и ответы</h4>
+                <div class="chat-messages" id="chat-box"></div>
+Ваша очередь рисовать!
+Выберите слово:
+🏆 Игра окончена!
 
-        const COLORS = [
-            "#000000", "#ffffff", "#ef4444", "#f97316", "#eab308",
-            "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#78350f"
-        ];
 
-        let players = [
-            { name: "Игрок 1", score: 0 },
-            { name: "Игрок 2", score: 0 }
-        ];
-        let currentDrawerIndex = 0;
-        let currentWord = "";
-        let wordVisible = false;
-        let timerInterval = null;
-        let timeLeft = 60;
-        let maxTime = 60;
-
-        // Настройка холста
-        const canvas = document.getElementById("board");
-        const ctx = canvas.getContext("2d");
-        let painting = false;
-        let brushColor = "#000000";
-        let brushSize = 4;
-        let history = [];
-
-        function renderSetupPlayers() {
+🔄 Сыграть ещё раз
+Ожидаем перезапуска от создателя комнаты...
+const WORDS = [
+"КОСМОНАВТ", "ПИЦЦА", "ГИТАРА", "ВЕЛОСИПЕД", "СНЕГОВИК", "ДРАКОН",
+"ПОДВОДНАЯ ЛОДКА", "КАКТУС", "РОБОТ", "ПИРАТ", "МОРОЖЕНОЕ", "ВЕРТОЛЕТ",
+"ЧАСЫ", "ЗОНТИК", "БАНАН", "ЗАМОК", "ПЧЕЛА", "ТЕЛЕВИЗОР", "НОУТБУК",
+"ПОЕЗД", "РАКЕТА", "МЕДУЗА", "АКУЛА", "ФОТОАППАРАТ", "БУТЕРБРОД",
+"ВУЛКАН", "КОРОНА", "ПАУК", "СВЕТОФОР", "КРОКОДИЛ", "ШАХМАТЫ", "МАЯК",
+"ДИНОЗАВР", "ПОПУГАЙ", "КОМПАС", "СКАФАНДР", "КАРУСЕЛЬ", "АРБУЗ"
+];
+const COLORS = ["#000000", "#ffffff", "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#78350f"];
+const ROOM_PREFIX = "skribbl-p2p-room-";
+let peer = null;
+let hostConn = null;
+let clientConns = [];
+let players = {}; // { id: { name, score, guessed } }
+let myId = "";
+let myName = "";
+let roomCode = "";
+let isHost = false;
+let isDrawer = false;
+let currentDrawerId = "";
+let currentWord = "";
+let maskedWord = [];
+let timeLeft = 60;
+let roundTimeSetting = 60;
+let totalRounds = 2;
+let currentRound = 0;
+let turnQueue = [];
+let hostTimer = null;
+// Автоподстановка кода из URL (?room=XXXX)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("room")) {
+document.getElementById("room-code-input").value = urlParams.get("room").toUpperCase();
+}
+function playBeep(freq = 520, duration = 0.15) {
+try {
+const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+const osc = ctxAudio.createOscillator();
+const gain = ctxAudio.createGain();
+osc.frequency.value = freq;
+osc.connect(gain);
+gain.connect(ctxAudio.destination);
+osc.start();
+gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + duration);
+osc.stop(ctxAudio.currentTime + duration);
+} catch (e) {}
+}
+function setStatus(txt) {
+document.getElementById("status-text").innerText = txt;
+}
+// 1. СОЗДАНИЕ ЛОББИ
+function createLobby() {
+myName = document.getElementById("nickname").value.trim();
+if (!myName) return alert("Введите ваш ник!");
+roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
+isHost = true;
+setStatus("Создание комнаты...");
+document.getElementById("create-btn").disabled = true;
+peer = new Peer(ROOM_PREFIX + roomCode);
+peer.on("open", id => {
+myId = id;
+players[myId] = { name: myName, score: 0, guessed: false };
+enterGameScreen();
+document.getElementById("host-controls").style.display = "block";
+addChatMsg("", Комната ${roomCode} создана! Пригласите друзей по коду или ссылке., "info");
+});
+peer.on("connection", conn => {
+clientConns.push(conn);
+conn.on("data", data => handleHostReceive(conn, data));
+conn.on("close", () => {
+const leftName = players[conn.peer]?.name || "Игрок";
+clientConns = clientConns.filter(c => c !== conn);
+delete players[conn.peer];
+broadcastToAll({ type: "players", players, drawerId: currentDrawerId });
+broadcastToAll({ type: "chat", style: "info", text: 🚪 ${leftName} покинул(а) комнату. });
+});
+});
+peer.on("error", err => {
+alert("Ошибка сети: " + err.type + ". Попробуйте обновить страницу.");
+document.getElementById("create-btn").disabled = false;
+});
+}
+// 2. ПРИСОЕДИНЕНИЕ К ЛОББИ
+function joinLobby() {
+myName = document.getElementById("nickname").value.trim();
+if (!myName) return alert("Введите ваш ник!");
+roomCode = document.getElementById("room-code-input").value.trim().toUpperCase();
+if (!roomCode) return alert("Введите код комнаты!");
+isHost = false;
+setStatus("Подключение к комнате " + roomCode + "...");
+document.getElementById("join-btn").disabled = true;
+peer = new Peer();
+peer.on("open", id => {
+myId = id;
+hostConn = peer.connect(ROOM_PREFIX + roomCode);
+hostConn.on("open", () => {
+hostConn.send({ type: "join", id: myId, name: myName });
+enterGameScreen();
+});
+hostConn.on("data", data => applyPacket(data));
+hostConn.on("close", () => {
+alert("Создатель комнаты закрыл игру.");
+location.reload();
+});
+});
+peer.on("error", () => {
+alert("Комната не найдена. Проверьте код!");
+setStatus("");
+document.getElementById("join-btn").disabled = false;
+});
+}
+function enterGameScreen() {
+document.getElementById("lobby-screen").style.display = "none";
+document.getElementById("game-screen").style.display = "block";
+document.getElementById("display-room-code").innerText = roomCode;
+clearCanvasLocal();
+initPalette();
+renderPlayers();
+}
+// ЛОГИКА ХОСТА
+function handleHostReceive(conn, data) {
+if (data.type === "join") {
+players[data.id] = { name: data.name, score: 0, guessed: false };
+broadcastToAll({ type: "players", players, drawerId: currentDrawerId });
+broadcastToAll({ type: "chat", style: "info", text: 👋 ${data.name} вошел(ла) в игру! });
+} else if (data.type === "draw" || data.type === "clear" || data.type === "undo") {
+applyPacket(data);
+broadcastToAll(data, conn);
+} else if (data.type === "word_chosen") {
+beginDrawingPhase(data.drawer, data.word);
+} else if (data.type === "chat_attempt") {
+checkChatGuess(data.id, data.text);
+}
+}
+function broadcastToAll(data, excludeConn = null) {
+applyPacket(data);
+clientConns.forEach(c => {
+if (c !== excludeConn && c.open) c.send(data);
+});
+}
+function sendNetwork(data) {
+if (isHost) broadcastToAll(data);
+else if (hostConn && hostConn.open) hostConn.send(data);
+}
+// УПРАВЛЕНИЕ МАТЧЕМ (ХОСТ)
+function startMatch() {
+if (!isHost) return;
+const ids = Object.keys(players);
+if (ids.length < 2) {
+alert("Для игры нужно минимум 2 игрока!");
+return;
+}
+roundTimeSetting = parseInt(document.getElementById("setting-time").value);
+totalRounds = parseInt(document.getElementById("setting-rounds").value);
+currentRound = 1;
+ids.forEach(id => { players[id].score = 0; players[id].guessed = false; });
+turnQueue = [...ids];
+document.getElementById("start-game-btn").style.display = "none";
+nextTurn();
+}
+function nextTurn() {
+if (!isHost) return;
+clearInterval(hostTimer);
+// Убираем вышедших из очереди
+turnQueue = turnQueue.filter(id => players[id]);
+if (turnQueue.length === 0) {
+currentRound++;
+if (currentRound > totalRounds) {
+broadcastToAll({ type: "gameover", players });
+return;
+}
+turnQueue = Object.keys(players);
+}
+const drawerId = turnQueue.shift();
+Object.keys(players).forEach(id => players[id].guessed = false);
+currentWord = "";
+broadcastToAll({ type: "clear" });
+broadcastToAll({ type: "players", players, drawerId });
+broadcastToAll({
+type: "choose",
+drawerId,
+round: currentRound,
+totalRounds,
+time: roundTimeSetting
+});
+}
+function beginDrawingPhase(drawerId, word) {
+currentWord = word;
+maskedWord = word.split("").map(c => c === " " ? " " : "_");
+timeLeft = roundTimeSetting;
+broadcastToAll({
+type: "turn_start",
+drawerId,
+word,
+masked: maskedWord.join(" "),
+timeLeft
+});
+broadcastToAll({ type: "chat", style: "info", text: 🎨 ${players[drawerId]?.name} начинает рисовать! });
+clearInterval(hostTimer);
+hostTimer = setInterval(() => {
+timeLeft--;
+// Открываем подсказку-букву на середине времени и за 15 сек до конца
+if (timeLeft === Math.floor(roundTimeSetting / 2) || timeLeft === 15) {
+revealRandomLetter();
+}
+broadcastToAll({
+type: "tick",
+timeLeft,
+masked: maskedWord.join(" ")
+});
+if (timeLeft <= 0) {
+clearInterval(hostTimer);
+finishTurn(⏰ Время вышло! Загаданное слово: ${currentWord});
+}
+}, 1000);
+}
+function revealRandomLetter() {
+const hiddenIndices = [];
+maskedWord.forEach((ch, idx) => {
+if (ch === "_") hiddenIndices.push(idx);
+});
+if (hiddenIndices.length > 1) {
+const randIdx = hiddenIndices[Math.floor(Math.random() * hiddenIndices.length)];
+maskedWord[randIdx] = currentWord[randIdx];
+}
+}
+function finishTurn(reasonText) {
+clearInterval(hostTimer);
+broadcastToAll({ type: "turn_end", word: currentWord });
+broadcastToAll({ type: "chat", style: "info", text: reasonText });
+setTimeout(() => nextTurn(), 3500);
+}
+function checkChatGuess(senderId, text) {
+const p = players[senderId];
+if (!p) return;
+if (currentWord && senderId !== currentDrawerId && text.toUpperCase() === currentWord.toUpperCase() && !p.guessed) {
+const bonus = Math.max(50, Math.round((timeLeft / roundTimeSetting) * 150));
+p.score += bonus;
+p.guessed = true;
+if (players[currentDrawerId]) {
+players[currentDrawerId].score += 40;
+}
+broadcastToAll({ type: "players", players, drawerId: currentDrawerId });
+broadcastToAll({ type: "chat", style: "system", text: 🎉 ${p.name} угадал(а) слово (+${bonus} очков)! });
+// Проверяем, угадали ли все игроки кроме художника
+const guessers = Object.keys(players).filter(id => id !== currentDrawerId);
+if (guessers.length > 0 && guessers.every(id => players[id].guessed)) {
+finishTurn(👏 Все игроки угадали слово: ${currentWord}!);
+}
+} else {
+broadcastToAll({ type: "chat", sender: p.name, text });
+}
+}
+// ПРИЕМ СОБЫТИЙ ВСЕМИ ИГРОКАМИ
+function applyPacket(data) {
+if (data.type === "players") {
+players = data.players;
+currentDrawerId = data.drawerId || "";
+renderPlayers();
+} else if (data.type === "draw") {
+drawLine(data.x0, data.y0, data.x1, data.y1, data.color, data.size);
+} else if (data.type === "clear") {
+clearCanvasLocal();
+} else if (data.type === "undo") {
+if (undoStack.length > 0) ctx.putImageData(undoStack.pop(), 0, 0);
+} else if (data.type === "chat") {
+addChatMsg(data.sender, data.text, data.style);
+if (data.style === "system") playBeep(660, 0.2);
+} else if (data.type === "choose") {
+currentDrawerId = data.drawerId;
+isDrawer = (data.drawerId === myId);
+document.getElementById("toolbar").style.display = "none";
+document.getElementById("round-info").innerText = Круг ${data.round}/${data.totalRounds};
+document.getElementById("timer").innerText = data.time;
+document.getElementById("gameover-modal").style.display = "none";
+if (isDrawer) {
+openWordChoice();
+} else {
+document.getElementById("word-display").innerText = ${players[data.drawerId]?.name || "Игрок"} выбирает слово...;
+}
+} else if (data.type === "turn_start") {
+currentWord = data.word;
+isDrawer = (data.drawerId === myId);
+document.getElementById("toolbar").style.display = isDrawer ? "flex" : "none";
+document.getElementById("timer").innerText = data.timeLeft;
+document.getElementById("word-display").innerText = isDrawer ? data.word : data.masked;
+} else if (data.type === "tick") {
+document.getElementById("timer").innerText = data.timeLeft;
+if (!isDrawer) {
+document.getElementById("word-display").innerText = data.masked;
+}
+} else if (data.type === "turn_end") {
+isDrawer = false;
+document.getElementById("toolbar").style.display = "none";
+document.getElementById("word-display").innerText = Слово: ${data.word};
+playBeep(380, 0.25);
+} else if (data.type === "gameover") {
+showGameOver(data.players);
+}
+}
+function openWordChoice() {
+const shuffled = [...WORDS].sort(() => 0.5 - Math.random()).slice(0, 3);
+document.getElementById("word-choices").innerHTML = shuffled.map(w =>
+<button class="blue" onclick="selectWord('${w}')">${w}</button>
+).join("");
+document.getElementById("word-modal").style.display = "flex";
+}
+function selectWord(word) {
+document.getElementById("word-modal").style.display = "none";
+if (isHost) beginDrawingPhase(myId, word);
+else hostConn.send({ type: "word_chosen", drawer: myId, word });
+}
+function showGameOver(finalPlayers) {
+const sorted = Object.values(finalPlayers).sort((a, b) => b.score - a.score);
+const medals = ["🥇", "🥈", "🥉"];
+document.getElementById("final-leaderboard").innerHTML = sorted.map((p, i) => <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee;font-size:1.1rem;"> <span>${medals[i] || (i + 1) + "."} <b>${p.name}</b></span> <span>${p.score} очков</span> </div>).join("");
+document.getElementById("gameover-modal").style.display = "flex";
+if (isHost) {
+document.getElementById("restart-btn").style.display = "block";
+document.getElementById("wait-host-restart").style.display = "none";
+}
+}
+function closeGameOverAndStart() {
+document.getElementById("gameover-modal").style.display = "none";
+startMatch();
+}
+function sendMessage(e) {
+e.preventDefault();
+const input = document.getElementById("chat-input");
+const text = input.value.trim();
+if (!text) return;
+input.value = "";
+if (isHost) checkChatGuess(myId, text);
+else hostConn.send({ type: "chat_attempt", id: myId, text });
+}
+function renderPlayers() {
+document.getElementById("players-list").innerHTML = Object.entries(players).map(([id, p]) => <div class="player-row ${id === currentDrawerId ? 'drawing' : ''} ${p.guessed ? 'guessed' : ''}"> <span>${id === currentDrawerId ? '✏️ ' : ''}${p.name} ${id === myId ? '(Вы)' : ''}</span> <b>${p.score}</b> </div>).join("");
+}
+function addChatMsg(sender, text, style = "") {
+const box = document.getElementById("chat-box");
+const div = document.createElement("div");
+div.className = "msg " + style;
+div.innerText = style ? text : ${sender}: ${text};
+box.appendChild(div);
+box.scrollTop = box.scrollHeight;
+}
+function copyInvite() {
+const link = window.location.origin + window.location.pathname + "?room=" + roomCode;
+navigator.clipboard.writeText(link);
+alert("Ссылка-приглашение скопирована!\n" + link);
+}
+// ХОЛСТ И ИНСТРУМЕНТЫ
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+let painting = false, brushColor = "#000000", brushSize = 4, lastPos = null;
+let undoStack = [];
+function initPalette() {
+const div = document.getElementById("colors");
+if (div.children.length) return;
+COLORS.forEach((c, i) => {
+const btn = document.createElement("button");
+btn.className = "color-btn" + (i === 0 ? " active" : "");
+btn.style.background = c;
+btn.onclick = () => {
+document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+brushColor = c;
+};
+div.appendChild(btn);
+});
+}
+function setBrushSize(size, btn) {
+brushSize = size;
+document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+}
+function getPos(e) {
+const r = canvas.getBoundingClientRect();
+const cx = e.touches ? e.touches[0].clientX : e.clientX;
+const cy = e.touches ? e.touches[0].clientY : e.clientY;
+return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+}
+function drawLine(x0, y0, x1, y1, color, size) {
+ctx.beginPath();
+ctx.moveTo(x0, y0);
+ctx.lineTo(x1, y1);
+ctx.strokeStyle = color;
+ctx.lineWidth = size;
+ctx.lineCap = "round";
+ctx.stroke();
+}
+function startStroke(e) {
+if (!isDrawer) return;
+if (e.touches) e.preventDefault();
+painting = true;
+undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+if (undoStack.length > 20) undoStack.shift();
+lastPos = getPos(e);
+}
+function moveStroke(e) {
+if (!painting || !isDrawer) return;
+if (e.touches) e.preventDefault();
+const pos = getPos(e);
+sendNetwork({
+type: "draw",
+x0: Math.round(lastPos.x), y0: Math.round(lastPos.y),
+x1: Math.round(pos.x), y1: Math.round(pos.y),
+color: brushColor, size: brushSize
+});
+lastPos = pos;
+}
+canvas.addEventListener("mousedown", startStroke);
+canvas.addEventListener("mousemove", moveStroke);
+window.addEventListener("mouseup", () => painting = false);
+canvas.addEventListener("touchstart", startStroke, { passive: false });
+canvas.addEventListener("touchmove", moveStroke, { passive: false });
+window.addEventListener("touchend", () => painting = false);
+function undoSync() {
+if (isDrawer) sendNetwork({ type: "undo" });
+}
+function clearCanvasLocal() {
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+undoStack = [];
+}
+function clearBoardSync() {
+if (isDrawer) sendNetwork({ type: "clear" });
+}
